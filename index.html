@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>和平地铁抽奖转盘</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        
+        body {
+            background-color: #0a0a0a;
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at 20% 30%, rgba(40, 40, 40, 0.8) 0%, transparent 50%),
+                             radial-gradient(circle at 80% 70%, rgba(30, 30, 60, 0.6) 0%, transparent 50%);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* 登录注册界面 */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+        
+        .auth-form {
+            background: rgba(25, 25, 35, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.2);
+            border: 1px solid rgba(255, 215, 0, 0.1);
+        }
+        
+        .auth-form h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #ffd700;
+            font-size: 24px;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        
+        .auth-form input {
+            width: 100%;
+            padding: 12px 15px;
+            margin: 10px 0;
+            background: rgba(40, 40, 50, 0.8);
+            border: 1px solid #444;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .auth-form input:focus {
+            outline: none;
+            border-color: #ffd700;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+        
+        .auth-form button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #ffd700 0%, #ffaa00 100%);
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .auth-form button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.4);
+        }
+        
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: rgba(40, 40, 50, 0.8);
+        }
+        
+        .auth-tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            cursor: pointer;
+            background: #333;
+            transition: all 0.3s;
+        }
+        
+        .auth-tab.active {
+            background: linear-gradient(135deg, #ffd700 0%, #ffaa00 100%);
+            color: #000;
+            font-weight: bold;
+        }
+        
+        /* 主界面 */
+        .main-container {
+            display: none;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .balance {
+            background: rgba(40, 40, 50, 0.8);
+            padding: 8px 20px;
+            border-radius: 20px;
+            margin-right: 15px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            font-weight: bold;
+        }
+        
+        .nav-buttons button {
+            background: rgba(40, 40, 50, 0.8);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            margin-left: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .nav-buttons button:hover {
+            background: rgba(255, 215, 0, 0.2);
+            border-color: rgba(255, 215, 0, 0.5);
+        }
+        
+        /* 专业转盘样式 */
+        .lottery-section {
+            text-align: center;
+            padding: 30px 0;
+        }
+        
+        .wheel-container {
+            position: relative;
+            width: 350px;
+            height: 350px;
+            margin: 0 auto 30px;
+        }
+        
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            transition: transform 4s cubic-bezier(0.2, 0.8, 0.3, 1);
+            box-shadow: 0 0 0 5px #ffd700, 0 0 30px rgba(255, 215, 0, 0.5);
+            overflow: hidden;
+        }
+        
+        .wheel-slice {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: 100% 100%;
+            left: 0;
+            top: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+            font-size: 14px;
+            text-align: center;
+            padding-right: 40px;
+            box-sizing: border-box;
+        }
+        
+        .pointer {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 40px solid #ff4757;
+            z-index: 10;
+            filter: drop-shadow(0 5px 5px rgba(0,0,0,0.3));
+        }
+        
+        .spin-button {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff4757 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+            transition: all 0.3s;
+        }
+        
+        .spin-button:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.6);
+        }
+        
+        .spin-button:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .cost-notice {
+            margin-top: 10px;
+            color: #ffd700;
+            font-size: 16px;
+        }
+        
+        /* 物品展示 */
+        .items-section {
+            display: none;
+            padding: 20px;
+            background: rgba(25, 25, 35, 0.9);
+            border-radius: 15px;
+            margin-top: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+            margin-top: 15px;
+        }
+        
+        .item-card {
+            background: rgba(40, 40, 50, 0.8);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 215, 0, 0.5);
+        }
+        
+        .item-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .item-card:hover::before {
+            left: 100%;
+        }
+        
+        .item-card img {
+            max-width: 100%;
+            height: 100px;
+            object-fit: contain;
+            margin-bottom: 10px;
+        }
+        
+        .item-rarity {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        
+        .rarity-legendary {
+            background: linear-gradient(135deg, #ff9a00 0%, #ff3300 100%);
+        }
+        
+        .rarity-epic {
+            background: linear-gradient(135deg, #b967ff 0%, #6a00ff 100%);
+        }
+        
+        .rarity-rare {
+            background: linear-gradient(135deg, #36d1dc 0%, #5b86e5 100%);
+        }
+        
+        .rarity-common {
+            background: linear-gradient(135deg, #8e9eab 0%, #5a6c7d 100%);
+        }
+        
+        /* 订单记录 */
+        .orders-section {
+            display: none;
+            margin-top: 20px;
+            background: rgba(25, 25, 35, 0.9);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .order-list {
+            margin-top: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .order-item {
+            background: rgba(40, 40, 50, 0.8);
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #ffd700;
+        }
+        
+        /* 客服和签到 */
+        .footer-section {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(20, 20, 30, 0.95);
+            padding: 12px;
+            display: flex;
+            justify-content: space-around;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .footer-button {
+            background: rgba(40, 40, 50, 0.8);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .footer-button:hover {
+            background: rgba(255, 215, 0, 0.2);
+            border-color: rgba(255, 215, 0, 0.5);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background: rgba(30, 30, 40, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            cursor: pointer;
+            font-size: 24px;
+            color: #ff6b6b;
+            transition: all 0.3s;
+        }
+        
+        .close-modal:hover {
+            transform: rotate(90deg);
+            color: #ff4757;
+        }
+        
+        .chat-messages {
+            height: 300px;
+            overflow-y: auto;
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(20, 20, 30, 0.8);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            border-radius: 10px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+        
+        .user-message {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin-left: auto;
+            text-align: right;
+        }
+        
+        .cs-message {
+            background: rgba(40, 40, 50, 0.8);
+            margin-right: auto;
+        }
+        
+        .signup-calendar {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .signup-day {
+            background: rgba(40, 40, 50, 0.8);
+            padding: 15px 10px;
+            text-align: center;
+            border-radius: 8px;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+        
+        .signup-day.signed {
+            background: linear-gradient(135deg, #ffd700 0%, #ffaa00 100%);
+            color: #000;
+            font-weight: bold;
+        }
+        
+        .signup-day.reward {
+            border: 2px solid #ffd700;
+        }
+        
+        .signup-day:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* 中奖特效 */
+        .prize-popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(30, 30, 40, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            z-index: 1000;
+            border: 2px solid #ffd700;
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.5);
+            animation: popIn 0.5s ease-out;
+        }
+        
+        @keyframes popIn {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+        
+        .prize-name {
+            font-size: 28px;
+            color: #ffd700;
+            margin: 15px 0;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        
+        .prize-rarity {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+        
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #ffd700;
+            opacity: 0;
+            z-index: 999;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .wheel-container {
+                width: 300px;
+                height: 300px;
+            }
+            
+            .items-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .footer-section {
+                flex-wrap: wrap;
+            }
+            
+            .footer-button {
+                margin: 5px;
+                flex: 1;
+                min-width: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录注册界面 -->
+    <div class="auth-container" id="authContainer">
+        <div class="auth-form">
+            <div class="auth-tabs">
+                <div class="auth-tab active" id="loginTab">登录</div>
+                <div class="auth-tab" id="registerTab">注册</div>
+            </div>
+            
+            <div id="loginForm">
+                <h2>用户登录</h2>
+                <input type="text" id="loginUsername" placeholder="用户名">
+                <input type="password" id="loginPassword" placeholder="密码">
+                <button id="loginButton">登录</button>
+            </div>
+            
+            <div id="registerForm" style="display: none;">
+                <h2>用户注册</h2>
+                <input type="text" id="registerUsername" placeholder="用户名">
+                <input type="password" id="registerPassword" placeholder="密码">
+                <input type="password" id="confirmPassword" placeholder="确认密码">
+                <button id="registerButton">注册</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 主界面 -->
+    <div class="main-container" id="mainContainer">
+        <div class="container">
+            <div class="header">
+                <div class="user-info">
+                    <div class="balance">余额: <span id="userBalance">0</span> 元</div>
+                    <button id="rechargeButton">充值</button>
+                </div>
+                <div class="nav-buttons">
+                    <button id="itemsButton">我的物品</button>
+                    <button id="ordersButton">订单记录</button>
+                    <button id="logoutButton">退出</button>
+                </div>
+            </div>
+            
+            <div class="lottery-section">
+                <h2 style="text-align: center; margin-bottom: 20px; color: #ffd700; text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);">和平地铁抽奖转盘</h2>
+                <div class="wheel-container">
+                    <div class="wheel" id="wheel">
+                        <!-- 转盘扇形将通过JS动态生成 -->
+                    </div>
+                    <div class="pointer"></div>
+                </div>
+                <button class="spin-button" id="spinButton">开始抽奖 (9.9元)</button>
+                <div class="cost-notice">每次抽奖需支付9.9元</div>
+            </div>
+            
+            <div class="items-section" id="itemsSection">
+                <h3>我的物品</h3>
+                <div class="items-grid" id="itemsGrid">
+                    <!-- 物品将通过JS动态添加 -->
+                </div>
+            </div>
+            
+            <div class="orders-section" id="ordersSection">
+                <h3>订单记录</h3>
+                <div class="order-list" id="orderList">
+                    <!-- 订单将通过JS动态添加 -->
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer-section">
+            <button class="footer-button" id="csButton">客服</button>
+            <button class="footer-button" id="signupButton">签到</button>
+        </div>
+    </div>
+    
+    <!-- 中奖弹窗 -->
+    <div class="prize-popup" id="prizePopup">
+        <h2>恭喜您获得</h2>
+        <div class="prize-name" id="prizeName"></div>
+        <div class="prize-rarity" id="prizeRarity"></div>
+        <button id="closePrizePopup">确定</button>
+    </div>
+    
+    <!-- 客服模态框 -->
+    <div class="modal" id="csModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeCsModal">&times;</span>
+            <h3>在线客服</h3>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message cs-message">欢迎联系客服，请问有什么可以帮您？</div>
+            </div>
+            <div style="display: flex; margin-top: 15px;">
+                <input type="text" id="messageInput" placeholder="输入您的问题" style="flex: 1; padding: 10px; border-radius: 5px; border: 1px solid #444; background: rgba(40, 40, 50, 0.8); color: white;">
+                <button id="sendMessage" style="margin-left: 10px; padding: 10px 20px; border-radius: 5px; border: none; background: #ffd700; color: black; cursor: pointer;">发送</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 签到模态框 -->
+    <div class="modal" id="signupModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeSignupModal">&times;</span>
+            <h3>每日签到</h3>
+            <p>连续签到10天可领取7级套装</p>
+            <div class="signup-calendar" id="signupCalendar">
+                <!-- 签到日历将通过JS动态生成 -->
+            </div>
+            <button id="doSignup" style="width: 100%; padding: 12px; margin-top: 15px; border-radius: 5px; border: none; background: #ffd700; color: black; cursor: pointer; font-weight: bold;">今日签到</button>
+        </div>
+    </div>
+    
+    <!-- 充值模态框 -->
+    <div class="modal" id="rechargeModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeRechargeModal">&times;</span>
+            <h3>账户充值</h3>
+            <div style="margin: 15px 0;">
+                <input type="number" id="rechargeAmount" placeholder="充值金额" style="width: 100%; padding: 12px; border-radius: 5px; border: 1px solid #444; background: rgba(40, 40, 50, 0.8); color: white;">
+            </div>
+            <button id="confirmRecharge" style="width: 100%; padding: 12px; border-radius: 5px; border: none; background: #ffd700; color: black; cursor: pointer; font-weight: bold;">确认充值</button>
+            <div id="rechargeResult" style="margin-top: 10px; text-align: center;"></div>
+        </div>
+    </div>
+
+    <script>
+        // 用户数据和状态管理
+        const state = {
+            currentUser: null,
+            isLoggedIn: false,
+            balance: 0,
+            items: [],
+            orders: [],
+            signupDays: 0,
+            lastSignupDate: null,
+            musicPlaying: false,
+            spinInProgress: false
+        };
+
+        // 奖品数据
+        const prizes = [
+            { id: 1, name: "火焰刀", type: "武器", rarity: "传说", probability: 5, color: "#ff6b6b" },
+            { id: 2, name: "蝴蝶刀", type: "武器", rarity: "史诗", probability: 10, color: "#4ecdc4" },
+            { id: 3, name: "黑卡", type: "道具", rarity: "传说", probability: 3, color: "#45b7d1" },
+            { id: 4, name: "传世神武双截棍", type: "武器", rarity: "神话", probability: 1, color: "#ffa502" },
+            { id: 5, name: "7级套", type: "装备", rarity: "史诗", probability: 15, color: "#96ceb4" },
+            { id: 6, name: "1词条7级甲", type: "防具", rarity: "稀有", probability: 25, color: "#feca57" },
+            { id: 7, name: "4词条7级甲", type: "防具", rarity: "传说", probability: 8, color: "#ff9ff3" },
+            { id: 8, name: "谢谢参与", type: "安慰", rarity: "普通", probability: 33, color: "#a4b0be" }
+        ];
+
+        // 初始化函数
+        function init() {
+            // 检查是否有已登录用户
+            checkLoginStatus();
+            
+            // 初始化转盘
+            initWheel();
+            
+            // 设置事件监听器
+            setupEventListeners();
+            
+            // 尝试自动播放音乐
+            setTimeout(playBackgroundMusic, 1000);
+        }
+
+        // 初始化转盘
+        function initWheel() {
+            const wheel = document.getElementById('wheel');
+            const sliceAngle = 360 / prizes.length;
+            
+            prizes.forEach((prize, index) => {
+                const slice = document.createElement('div');
+                slice.className = 'wheel-slice';
+                slice.style.transform = `rotate(${index * sliceAngle}deg)`;
+                slice.style.background = prize.color;
+                slice.innerHTML = `<span style="transform: rotate(${sliceAngle/2}deg); display: block;">${prize.name}</span>`;
+                wheel.appendChild(slice);
+            });
+        }
+
+        // 检查登录状态
+        function checkLoginStatus() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                state.currentUser = JSON.parse(savedUser);
+                state.isLoggedIn = true;
+                loadUserData();
+                showMainInterface();
+            } else {
+                showAuthInterface();
+            }
+        }
+
+        // 加载用户数据
+        function loadUserData() {
+            const userData = localStorage.getItem(`userData_${state.currentUser.username}`);
+            if (userData) {
+                const data = JSON.parse(userData);
+                state.balance = data.balance || 0;
+                state.items = data.items || [];
+                state.orders = data.orders || [];
+                state.signupDays = data.signupDays || 0;
+                state.lastSignupDate = data.lastSignupDate || null;
+            }
+            updateUI();
+        }
+
+        // 保存用户数据
+        function saveUserData() {
+            if (state.currentUser) {
+                const userData = {
+                    balance: state.balance,
+                    items: state.items,
+                    orders: state.orders,
+                    signupDays: state.signupDays,
+                    lastSignupDate: state.lastSignupDate
+                };
+                localStorage.setItem(`userData_${state.currentUser.username}`, JSON.stringify(userData));
+            }
+        }
+
+        // 显示登录界面
+        function showAuthInterface() {
+            document.getElementById('authContainer').style.display = 'flex';
+            document.getElementById('mainContainer').style.display = 'none';
+        }
+
+        // 显示主界面
+        function showMainInterface() {
+            document.getElementById('authContainer').style.display = 'none';
+            document.getElementById('mainContainer').style.display = 'block';
+            updateUI();
+        }
+
+        // 更新UI
+        function updateUI() {
+            // 更新余额
+            document.getElementById('userBalance').textContent = state.balance.toFixed(2);
+            
+            // 更新物品列表
+            updateItemsDisplay();
+            
+            // 更新订单列表
+            updateOrdersDisplay();
+            
+            // 更新签到日历
+            updateSignupCalendar();
+        }
+
+        // 更新物品显示
+        function updateItemsDisplay() {
+            const itemsGrid = document.getElementById('itemsGrid');
+            itemsGrid.innerHTML = '';
+            
+            state.items.forEach(item => {
+                const itemCard = document.createElement('div');
+                itemCard.className = 'item-card';
+                
+                // 根据稀有度设置样式
+                let rarityClass = '';
+                switch(item.rarity) {
+                    case '神话': rarityClass = 'rarity-legendary'; break;
+                    case '传说': rarityClass = 'rarity-epic'; break;
+                    case '史诗': rarityClass = 'rarity-rare'; break;
+                    default: rarityClass = 'rarity-common';
+                }
+                
+                itemCard.innerHTML = `
+                    <h4>${item.name}</h4>
+                    <p>类型: ${item.type}</p>
+                    <div class="item-rarity ${rarityClass}">${item.rarity}</div>
+                `;
+                itemsGrid.appendChild(itemCard);
+            });
+        }
+
+        // 更新订单显示
+        function updateOrdersDisplay() {
+            const orderList = document.getElementById('orderList');
+            orderList.innerHTML = '';
+            
+            state.orders.forEach(order => {
+                const orderItem = document.createElement('div');
+                orderItem.className = 'order-item';
+                orderItem.innerHTML = `
+                    <div>
+                        <strong>订单: ${order.id}</strong><br>
+                        <small>时间: ${order.time}</small>
+                    </div>
+                    <div style="text-align: right;">
+                        <strong>${order.amount}元</strong><br>
+                        <small>${order.type === 'recharge' ? '充值' : '抽奖'}</small>
+                    </div>
+                `;
+                orderList.appendChild(orderItem);
+            });
+        }
+
+        // 更新签到日历
+        function updateSignupCalendar() {
+            const calendar = document.getElementById('signupCalendar');
+            calendar.innerHTML = '';
+            
+            for (let i = 1; i <= 10; i++) {
+                const day = document.createElement('div');
+                day.className = 'signup-day';
+                if (i === 10) day.classList.add('reward');
+                if (i <= state.signupDays) day.classList.add('signed');
+                
+                day.textContent = `第${i}天`;
+                if (i === 10) day.innerHTML += '<br>7级套';
+                
+                calendar.appendChild(day);
+            }
+        }
+
+        // 播放背景音乐
+        function playBackgroundMusic() {
+            // 隐藏网易云音乐播放器
+            const musicFrame = document.createElement('iframe');
+            musicFrame.src = 'https://music.163.com/outchain/player?type=2&id=2151320466&auto=1&loop=1&height=66';
+            musicFrame.style.display = 'none';
+            document.body.appendChild(musicFrame);
+            state.musicPlaying = true;
+        }
+
+        // 抽奖函数
+        function startLottery() {
+            if (state.spinInProgress) return;
+            
+            if (state.balance < 9.9) {
+                alert('余额不足，请先充值');
+                return;
+            }
+            
+            state.spinInProgress = true;
+            document.getElementById('spinButton').disabled = true;
+            
+            // 扣除余额
+            state.balance -= 9.9;
+            
+            // 生成随机订单ID
+            const orderId = 'DD' + Date.now() + Math.floor(Math.random() * 1000);
+            
+            // 记录订单
+            const newOrder = {
+                id: orderId,
+                amount: 9.9,
+                time: new Date().toLocaleString(),
+                type: 'lottery'
+            };
+            
+            state.orders.unshift(newOrder);
+            if (state.orders.length > 20) state.orders = state.orders.slice(0, 20);
+            
+            // 获取随机奖品
+            const prize = getRandomPrize();
+            
+            // 转盘动画
+            const wheel = document.getElementById('wheel');
+            const currentRotation = parseInt(wheel.style.transform.replace('rotate(', '').replace('deg)', '')) || 0;
+            const extraRotation = 360 * 5; // 多转5圈
+            const prizeIndex = prizes.findIndex(p => p.name === prize.name);
+            const sliceAngle = 360 / prizes.length;
+            const targetRotation = currentRotation + extraRotation + (360 - (prizeIndex * sliceAngle));
+            
+            wheel.style.transform = `rotate(${targetRotation}deg)`;
+            
+            // 旋转结束后显示结果
+            setTimeout(() => {
+                if (prize.name !== "谢谢参与") {
+                    state.items.push(prize);
+                    showPrizePopup(prize);
+                    createConfetti();
+                } else {
+                    alert('很遗憾，本次未中奖');
+                }
+                
+                state.spinInProgress = false;
+                document.getElementById('spinButton').disabled = false;
+                
+                // 保存数据并更新UI
+                saveUserData();
+                updateUI();
+            }, 4000);
+        }
+
+        // 基于概率的随机奖品算法
+        function getRandomPrize() {
+            const totalProbability = prizes.reduce((sum, prize) => sum + prize.probability, 0);
+            const random = Math.random() * totalProbability;
+            let cumulative = 0;
+            
+            for (const prize of prizes) {
+                cumulative += prize.probability;
+                if (random <= cumulative) {
+                    return prize;
+                }
+            }
+            
+            return prizes[prizes.length - 1];
+        }
+
+        // 显示奖品弹窗
+        function showPrizePopup(prize) {
+            document.getElementById('prizeName').textContent = prize.name;
+            document.getElementById('prizeRarity').textContent = prize.rarity;
+            document.getElementById('prizePopup').style.display = 'block';
+        }
+
+        // 创建彩色纸屑特效
+        function createConfetti() {
+            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#ffa502', '#96ceb4', '#feca57', '#ff9ff3'];
+            
+            for (let i = 0; i < 150; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.width = Math.random() * 10 + 5 + 'px';
+                    confetti.style.height = Math.random() * 10 + 5 + 'px';
+                    
+                    document.body.appendChild(confetti);
+                    
+                    // 纸屑动画
+                    confetti.animate([
+                        { transform: 'translateY(-100vh) rotate(0deg)', opacity: 1 },
+                        { transform: `translateY(100vh) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+                    ], {
+                        duration: 2000 + Math.random() * 3000,
+                        easing: 'cubic-bezier(0.1, 0.8, 0.2, 1)'
+                    }).onfinish = () => confetti.remove();
+                }, i * 10);
+            }
+        }
+
+        // 设置事件监听器
+        function setupEventListeners() {
+            // 登录注册标签切换
+            document.getElementById('loginTab').addEventListener('click', () => {
+                document.getElementById('loginTab').classList.add('active');
+                document.getElementById('registerTab').classList.remove('active');
+                document.getElementById('loginForm').style.display = 'block';
+                document.getElementById('registerForm').style.display = 'none';
+            });
+            
+            document.getElementById('registerTab').addEventListener('click', () => {
+                document.getElementById('registerTab').classList.add('active');
+                document.getElementById('loginTab').classList.remove('active');
+                document.getElementById('registerForm').style.display = 'block';
+                document.getElementById('loginForm').style.display = 'none';
+            });
+            
+            // 登录按钮
+            document.getElementById('loginButton').addEventListener('click', () => {
+                const username = document.getElementById('loginUsername').value;
+                const password = document.getElementById('loginPassword').value;
+                
+                if (!username || !password) {
+                    alert('请输入用户名和密码');
+                    return;
+                }
+                
+                const userData = localStorage.getItem(`userData_${username}`);
+                if (userData) {
+                    const data = JSON.parse(userData);
+                    if (data.password === password) {
+                        state.currentUser = { username };
+                        state.isLoggedIn = true;
+                        localStorage.setItem('currentUser', JSON.stringify(state.currentUser));
+                        loadUserData();
+                        showMainInterface();
+                    } else {
+                        alert('密码错误');
+                    }
+                } else {
+                    alert('用户不存在');
+                }
+            });
+            
+            // 注册按钮
+            document.getElementById('registerButton').addEventListener('click', () => {
+                const username = document.getElementById('registerUsername').value;
+                const password = document.getElementById('registerPassword').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+                
+                if (!username || !password) {
+                    alert('请输入用户名和密码');
+                    return;
+                }
+                
+                if (password !== confirmPassword) {
+                    alert('两次输入的密码不一致');
+                    return;
+                }
+                
+                if (localStorage.getItem(`userData_${username}`)) {
+                    alert('用户名已存在');
+                    return;
+                }
+                
+                // 创建新用户
+                const userData = {
+                    password: password,
+                    balance: 0,
+                    items: [],
+                    orders: [],
+                    signupDays: 0,
+                    lastSignupDate: null
+                };
+                
+                localStorage.setItem(`userData_${username}`, JSON.stringify(userData));
+                alert('注册成功，请登录');
+                
+                // 切换到登录标签
+                document.getElementById('loginTab').click();
+                document.getElementById('loginUsername').value = username;
+            });
+            
+            // 抽奖按钮
+            document.getElementById('spinButton').addEventListener('click', startLottery);
+            
+            // 我的物品按钮
+            document.getElementById('itemsButton').addEventListener('click', () => {
+                const itemsSection = document.getElementById('itemsSection');
+                const ordersSection = document.getElementById('ordersSection');
+                
+                if (itemsSection.style.display === 'block') {
+                    itemsSection.style.display = 'none';
+                } else {
+                    itemsSection.style.display = 'block';
+                    ordersSection.style.display = 'none';
+                }
+            });
+            
+            // 订单记录按钮
+            document.getElementById('ordersButton').addEventListener('click', () => {
+                const itemsSection = document.getElementById('itemsSection');
+                const ordersSection = document.getElementById('ordersSection');
+                
+                if (ordersSection.style.display === 'block') {
+                    ordersSection.style.display = 'none';
+                } else {
+                    ordersSection.style.display = 'block';
+                    itemsSection.style.display = 'none';
+                }
+            });
+            
+            // 退出按钮
+            document.getElementById('logoutButton').addEventListener('click', () => {
+                state.currentUser = null;
+                state.isLoggedIn = false;
+                localStorage.removeItem('currentUser');
+                showAuthInterface();
+            });
+            
+            // 充值按钮
+            document.getElementById('rechargeButton').addEventListener('click', () => {
+                document.getElementById('rechargeModal').style.display = 'flex';
+            });
+            
+            // 客服按钮
+            document.getElementById('csButton').addEventListener('click', () => {
+                document.getElementById('csModal').style.display = 'flex';
+            });
+            
+            // 签到按钮
+            document.getElementById('signupButton').addEventListener('click', () => {
+                document.getElementById('signupModal').style.display = 'flex';
+            });
+            
+            // 关闭模态框
+            document.getElementById('closeRechargeModal').addEventListener('click', () => {
+                document.getElementById('rechargeModal').style.display = 'none';
+            });
+            
+            document.getElementById('closeCsModal').addEventListener('click', () => {
+                document.getElementById('csModal').style.display = 'none';
+            });
+            
+            document.getElementById('closeSignupModal').addEventListener('click', () => {
+                document.getElementById('signupModal').style.display = 'none';
+            });
+            
+            document.getElementById('closePrizePopup').addEventListener('click', () => {
+                document.getElementById('prizePopup').style.display = 'none';
+            });
+            
+            // 确认充值
+            document.getElementById('confirmRecharge').addEventListener('click', () => {
+                const amount = parseFloat(document.getElementById('rechargeAmount').value);
+                
+                if (isNaN(amount) || amount <= 0) {
+                    document.getElementById('rechargeResult').textContent = '请输入有效的金额';
+                    document.getElementById('rechargeResult').style.color = 'red';
+                    return;
+                }
+                
+                // 模拟支付成功/失败
+                const success = Math.random() > 0.2; // 80%成功率
+                
+                if (success) {
+                    state.balance += amount;
+                    document.getElementById('rechargeResult').textContent = `充值成功！已到账${amount}元`;
+                    document.getElementById('rechargeResult').style.color = 'green';
+                    
+                    // 记录充值订单
+                    const orderId = 'CZ' + Date.now() + Math.floor(Math.random() * 1000);
+                    const newOrder = {
+                        id: orderId,
+                        amount: amount,
+                        time: new Date().toLocaleString(),
+                        type: 'recharge'
+                    };
+                    
+                    state.orders.unshift(newOrder);
+                    if (state.orders.length > 20) state.orders = state.orders.slice(0, 20);
+                    
+                    saveUserData();
+                    updateUI();
+                    
+                    // 清空输入框
+                    document.getElementById('rechargeAmount').value = '';
+                    
+                    // 3秒后关闭模态框
+                    setTimeout(() => {
+                        document.getElementById('rechargeModal').style.display = 'none';
+                    }, 3000);
+                } else {
+                    document.getElementById('rechargeResult').textContent = '支付失败，请重试';
+                    document.getElementById('rechargeResult').style.color = 'red';
+                }
+            });
+            
+            // 发送客服消息
+            document.getElementById('sendMessage').addEventListener('click', () => {
+                const input = document.getElementById('messageInput');
+                const message = input.value.trim();
+                
+                if (message) {
+                    // 添加用户消息
+                    addMessage(message, 'user');
+                    
+                    // 模拟客服回复
+                    setTimeout(() => {
+                        const responses = [
+                            "您好，请问有什么可以帮您？坜tao",
+                            "关于抽奖问题，每次抽奖需要9.9元，有机会获得珍贵物品。",
+                            "签到连续10天可以领取7级套装奖励。",
+                            "充值如遇到问题，请检查网络或支付方式。",
+                            "感谢您的咨询，祝您游戏愉快！"
+                        ];
+                        const response = responses[Math.floor(Math.random() * responses.length)];
+                        addMessage(response, 'cs');
+                    }, 1000);
+                    
+                    input.value = '';
+                }
+            });
+            
+            // 签到
+            document.getElementById('doSignup').addEventListener('click', () => {
+                const today = new Date().toDateString();
+                
+                if (state.lastSignupDate === today) {
+                    alert('今天已经签到过了');
+                    return;
+                }
+                
+                state.signupDays++;
+                state.lastSignupDate = today;
+                
+                // 如果签到满10天，奖励7级套
+                if (state.signupDays === 10) {
+                    const item = prizes.find(p => p.name === "7级套");
+                    if (item) {
+                        state.items.push(item);
+                        alert('恭喜！连续签到10天，获得7级套装！');
+                        showPrizePopup(item);
+                        createConfetti();
+                    }
+                    state.signupDays = 0; // 重置签到天数
+                } else {
+                    alert(`签到成功！已连续签到${state.signupDays}天`);
+                }
+                
+                saveUserData();
+                updateSignupCalendar();
+            });
+        }
+
+        // 添加聊天消息
+        function addMessage(text, sender) {
+            const messages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender === 'user' ? 'user-message' : 'cs-message'}`;
+            messageDiv.textContent = text;
+            messages.appendChild(messageDiv);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
